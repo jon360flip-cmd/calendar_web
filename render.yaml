@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: shared-calendar
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CALENDAR_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        sync: false

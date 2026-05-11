@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shared Calendar For Crips</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #1e1e2e;
+      --surface:     #2a2a3e;
+      --header:      #313149;
+      --border:      #45475a;
+      --accent:      #7c6af7;
+      --accent-h:    #9d8fff;
+      --today:       #4a3f8f;
+      --note-bg:     #1e3a2f;
+      --note-fg:     #4ecca3;
+      --text:        #cdd6f4;
+      --subtext:     #a6adc8;
+      --weekend:     #f38ba8;
+      --cell:        #313149;
+      --cell-h:      #3d3d5c;
+      --danger:      #f38ba8;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- NAV BAR ---- */
+    nav {
+      background: var(--header);
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 8px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-arrow {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 4px 12px;
+      border-radius: 6px;
+      transition: background 0.12s;
+    }
+    .nav-arrow:hover { background: var(--cell-h); }
+
+    #month-label {
+      flex: 1;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      transition: background 0.12s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-h); }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--subtext);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--cell-h); color: var(--text); }
+
+    /* ---- DOW HEADER ---- */
+    .dow-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .dow-cell {
+      text-align: center;
+      padding: 6px 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--subtext);
+    }
+    .dow-cell.weekend { color: var(--weekend); }
+
+    /* ---- CALENDAR GRID ---- */
+    #calendar {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      padding: 8px;
+      min-height: 0;
+    }
+
+    .day-cell {
+      background: var(--cell);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 80px;
+      padding: 6px 8px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+    }
+    .day-cell:hover { background: var(--cell-h); border-color: var(--accent); }
+    .day-cell.today {
+      background: var(--today);
+      border-color: var(--accent);
+    }
+    .day-cell.has-note { background: var(--note-bg); border-color: #2d6e50; }
+    .day-cell.empty { background: transparent; border: none; cursor: default; }
+
+    .day-num {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .day-cell.today .day-num { color: #fff; }
+    .weekend-num { color: var(--weekend); }
+
+    .note-preview {
+      font-size: 0.7rem;
+      color: var(--note-fg);
+      line-height: 1.35;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+    }
+
+    /* ---- STATUS BAR ---- */
+    #status-bar {
+      background: var(--surface);
+      color: var(--subtext);
+      font-size: 0.75rem;
+      padding: 5px 14px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* ---- MODAL OVERLAY ---- */
+    #overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    #overlay.open { display: flex; }
+
+    #modal {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 48px rgba(0,0,0,0.5);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background: var(--header);
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      padding: 14px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .modal-body label {
+      font-size: 0.8rem;
+      color: var(--subtext);
+    }
+
+    #note-text {
+      flex: 1;
+      resize: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      min-height: 140px;
+      transition: border-color 0.15s;
+    }
+    #note-text:focus { border-color: var(--accent); }
+
+    .modal-footer {
+      padding: 12px 18px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+    .btn-danger:hover { background: rgba(243,139,168,0.1); }
+
+    @media (max-width: 540px) {
+      .day-cell { min-height: 52px; padding: 4px 5px; }
+      .day-num { font-size: 0.82rem; }
+      .note-preview { display: none; }
+      #modal { max-width: 98vw; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <button class="nav-arrow" id="prev-btn" title="Previous month">&#9664;</button>
+  <span id="month-label"></span>
+  <button class="nav-arrow" id="next-btn" title="Next month">&#9654;</button>
+  <button class="btn btn-primary" id="today-btn">Today</button>
+  <a href="/logout"><button class="btn btn-ghost">Log out</button></a>
+</nav>
+
+<!-- Day-of-week header -->
+<div class="dow-row">
+  <div class="dow-cell">Sun</div>
+  <div class="dow-cell">Mon</div>
+  <div class="dow-cell">Tue</div>
+  <div class="dow-cell">Wed</div>
+  <div class="dow-cell">Thu</div>
+  <div class="dow-cell weekend">Sat</div>
+  <div class="dow-cell weekend">Sun</div>
+</div>
+
+<!-- Calendar grid -->
+<div id="calendar"></div>
+
+<!-- Status bar -->
+<div id="status-bar">Loading notes…</div>
+
+<!-- Note modal -->
+<div id="overlay">
+  <div id="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <span>📅</span>
+      <span id="modal-title"></span>
+    </div>
+    <div class="modal-body">
+      <label for="note-text">Notes</label>
+      <textarea id="note-text" placeholder="Type your note here…"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="delete-btn">Delete</button>
+      <button class="btn btn-ghost" id="cancel-btn">Cancel</button>
+      <button class="btn btn-primary" id="save-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MONTHS = ["January","February","March","April","May","June",
+                "July","August","September","October","November","December"];
+
+const state = {
+  year: new Date().getFullYear(),
+  month: new Date().getMonth(),   // 0-indexed
+  notes: {},
+  activeDateKey: null,
+};
+
+// ---- API ----
+
+async function loadNotes() {
+  const res = await fetch("/api/notes");
+  if (!res.ok) return;
+  const data = await res.json();
+  state.notes = data;
+  renderCalendar();
+  updateStatus();
+}
+
+async function saveNote(dateKey, content) {
+  await fetch("/api/notes", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ date_key: dateKey, content }),
+  });
+  if (content.trim()) {
+    state.notes[dateKey] = { content: content.trim(), updated_at: new Date().toISOString() };
+  } else {
+    delete state.notes[dateKey];
+  }
+  renderCalendar();
+  updateStatus();
+}
+
+async function deleteNote(dateKey) {
+  await fetch(`/api/notes/${dateKey}`, { method: "DELETE" });
+  delete state.notes[dateKey];
+  renderCalendar();
+  updateStatus();
+}
+
+// ---- Calendar rendering ----
+
+function daysInMonth(year, month) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function firstDayOfMonth(year, month) {
+  return new Date(year, month, 1).getDay(); // 0=Sun
+}
+
+function dateKey(year, month, day) {
+  return `${year}-${String(month + 1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+}
+
+function renderCalendar() {
+  const { year, month } = state;
+  document.getElementById("month-label").textContent = `${MONTHS[month]}  ${year}`;
+
+  const grid = document.getElementById("calendar");
+  grid.innerHTML = "";
+
+  const today = new Date();
+  const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+  const todayDay = isCurrentMonth ? today.getDate() : -1;
+
+  const totalDays = daysInMonth(year, month);
+  const startDow = firstDayOfMonth(year, month); // 0=Sun
+
+  // Empty cells before the 1st
+  for (let i = 0; i < startDow; i++) {
+    const empty = document.createElement("div");
+    empty.className = "day-cell empty";
+    grid.appendChild(empty);
+  }
+
+  for (let day = 1; day <= totalDays; day++) {
+    const key = dateKey(year, month, day);
+    const note = state.notes[key];
+    const isToday = day === todayDay;
+    const isWeekend = (startDow + day - 1) % 7 === 0 || (startDow + day - 1) % 7 === 6;
+
+    const cell = document.createElement("div");
+    cell.className = "day-cell" +
+      (isToday ? " today" : "") +
+      (note ? " has-note" : "");
+
+    const numEl = document.createElement("div");
+    numEl.className = "day-num" + (!isToday && isWeekend ? " weekend-num" : "");
+    numEl.textContent = day;
+    cell.appendChild(numEl);
+
+    if (note) {
+      const preview = document.createElement("div");
+      preview.className = "note-preview";
+      preview.textContent = note.content;
+      cell.appendChild(preview);
+    }
+
+    cell.addEventListener("click", () => openModal(key, day));
+    grid.appendChild(cell);
+  }
+}
+
+function updateStatus() {
+  const { year, month, notes } = state;
+  const prefix = `${year}-${String(month + 1).padStart(2,"0")}-`;
+  const count = Object.keys(notes).filter(k => k.startsWith(prefix)).length;
+  document.getElementById("status-bar").textContent =
+    `${count} note${count !== 1 ? "s" : ""} this month  •  Click any date to add or edit a note  •  ← → to navigate`;
+}
+
+// ---- Modal ----
+
+function openModal(key, day) {
+  state.activeDateKey = key;
+  const { year, month } = state;
+  document.getElementById("modal-title").textContent =
+    `${MONTHS[month]} ${day}, ${year}`;
+  document.getElementById("note-text").value =
+    state.notes[key] ? state.notes[key].content : "";
+  document.getElementById("overlay").classList.add("open");
+  document.getElementById("note-text").focus();
+}
+
+function closeModal() {
+  state.activeDateKey = null;
+  document.getElementById("overlay").classList.remove("open");
+}
+
+document.getElementById("save-btn").addEventListener("click", async () => {
+  const content = document.getElementById("note-text").value;
+  await saveNote(state.activeDateKey, content);
+  closeModal();
+});
+
+document.getElementById("delete-btn").addEventListener("click", async () => {
+  await deleteNote(state.activeDateKey);
+  closeModal();
+});
+
+document.getElementById("cancel-btn").addEventListener("click", closeModal);
+
+document.getElementById("overlay").addEventListener("click", (e) => {
+  if (e.target === document.getElementById("overlay")) closeModal();
+});
+
+// ---- Navigation ----
+
+function changeMonth(delta) {
+  state.month += delta;
+  if (state.month > 11) { state.month = 0; state.year++; }
+  if (state.month < 0)  { state.month = 11; state.year--; }
+  renderCalendar();
+  updateStatus();
+}
+
+document.getElementById("prev-btn").addEventListener("click", () => changeMonth(-1));
+document.getElementById("next-btn").addEventListener("click", () => changeMonth(1));
+document.getElementById("today-btn").addEventListener("click", () => {
+  const now = new Date();
+  state.year = now.getFullYear();
+  state.month = now.getMonth();
+  renderCalendar();
+  updateStatus();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (document.getElementById("overlay").classList.contains("open")) {
+    if (e.key === "Escape") closeModal();
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      document.getElementById("save-btn").click();
+    }
+    return;
+  }
+  if (e.key === "ArrowLeft")  changeMonth(-1);
+  if (e.key === "ArrowRight") changeMonth(1);
+});
+
+// ---- Boot ----
+loadNotes();
+</script>
+</body>
+</html>
