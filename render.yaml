@@ -1,3 +1,7 @@
+databases:
+  - name: calendar-db
+    plan: free
+
 services:
   - type: web
     name: shared-calendar
@@ -10,4 +14,6 @@ services:
       - key: CALENDAR_PASSWORD
         sync: false
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: calendar-db
+          property: connectionString
