@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Still Standing — Project Documentation</title>
+  <style>
+    /* ── PRINT INSTRUCTIONS (screen only) ── */
+    .print-bar {
+      background: #1a1a2e;
+      color: #f5a623;
+      padding: 14px 32px;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: .85rem;
+      letter-spacing: .04rem;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .print-bar strong { color: #fff; }
+    .print-btn {
+      margin-left: auto;
+      background: #f5a623;
+      color: #111;
+      border: none;
+      padding: 7px 20px;
+      border-radius: 6px;
+      font-size: .82rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: .05rem;
+    }
+    .print-btn:hover { background: #ffbe4d; }
+
+    @media print {
+      .print-bar { display: none; }
+      @page {
+        margin: 28mm 22mm;
+        size: A4;
+      }
+    }
+
+    /* ── LAYOUT ── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 15px;
+      line-height: 1.85;
+      color: #1a1a1a;
+      background: #f9f8f5;
+    }
+
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 56px 48px 80px;
+      background: #fff;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { padding: 0; }
+    }
+
+    /* ── COVER ── */
+    .cover {
+      text-align: center;
+      padding: 60px 0 52px;
+      border-bottom: 2px solid #f5a623;
+      margin-bottom: 52px;
+    }
+
+    .cover-tag {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: .7rem;
+      letter-spacing: .55rem;
+      color: #999;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .cover-title {
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: #111;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .cover-sub {
+      font-size: 1rem;
+      color: #666;
+      font-style: italic;
+      margin-bottom: 28px;
+    }
+
+    .cover-meta {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: .75rem;
+      letter-spacing: .2rem;
+      color: #aaa;
+    }
+
+    /* ── SECTION TITLES ── */
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #111;
+      margin: 44px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e8e4dc;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #222;
+      margin: 28px 0 8px;
+    }
+
+    p {
+      margin-bottom: 14px;
+      color: #2d2d2d;
+    }
+
+    ul, ol {
+      padding-left: 24px;
+      margin-bottom: 16px;
+    }
+
+    li {
+      margin-bottom: 7px;
+      color: #2d2d2d;
+    }
+
+    /* ── CALLOUT BOXES ── */
+    .callout {
+      background: #fffbf0;
+      border-left: 3px solid #f5a623;
+      padding: 16px 22px;
+      margin: 22px 0;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .callout p { margin: 0; color: #444; font-style: italic; }
+
+    /* ── CODE / TECH TAGS ── */
+    code {
+      background: #f0eeea;
+      color: #c0392b;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+      font-size: .88em;
+    }
+
+    .tech-tag {
+      display: inline-block;
+      background: #1a1a2e;
+      color: #f5a623;
+      padding: 3px 12px;
+      border-radius: 12px;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .06rem;
+      margin: 3px 4px 3px 0;
+    }
+
+    /* ── CHAPTER TABLE ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0 28px;
+      font-size: .9rem;
+    }
+
+    thead tr { background: #1a1a2e; }
+    thead th {
+      color: #f5a623;
+      padding: 10px 14px;
+      text-align: left;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: .75rem;
+      letter-spacing: .1rem;
+      text-transform: uppercase;
+    }
+
+    tbody tr:nth-child(even) { background: #f9f8f5; }
+    tbody tr:hover { background: #fff8e8; }
+
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid #e8e4dc;
+      vertical-align: top;
+    }
+
+    td:first-child {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: .78rem;
+      font-weight: 700;
+      color: #888;
+      white-space: nowrap;
+    }
+
+    td:nth-child(2) { font-weight: 700; color: #111; }
+    td:nth-child(3) { color: #555; }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 40px;
+      height: 2px;
+      background: #f5a623;
+      margin: 32px 0;
+      opacity: .5;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      margin-top: 64px;
+      padding-top: 22px;
+      border-top: 1px solid #e8e4dc;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: .75rem;
+      color: #aaa;
+      letter-spacing: .08rem;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Screen-only print bar -->
+<div class="print-bar">
+  <span>&#128196; To save this as a PDF &rarr;</span>
+  <strong>Press Ctrl+P (or Cmd+P on Mac) &rarr; choose "Save as PDF" &rarr; Save</strong>
+  <button class="print-btn" onclick="window.print()">Save as PDF</button>
+</div>
+
+<div class="page">
+
+  <!-- ══════════════════════════════
+       COVER
+       ══════════════════════════════ -->
+  <div class="cover">
+    <p class="cover-tag">Project Documentation</p>
+    <h1 class="cover-title">Still Standing</h1>
+    <p class="cover-sub">A visual life story — execution breakdown &amp; technical reference</p>
+    <p class="cover-meta">
+      Created: May 2026 &nbsp;&bull;&nbsp;
+      Format: Self-contained HTML &nbsp;&bull;&nbsp;
+      File: <code>still_standing.html</code>
+    </p>
+  </div>
+
+  <!-- ══════════════════════════════
+       1. OVERVIEW
+       ══════════════════════════════ -->
+  <h2>1. Project Overview</h2>
+  <p>
+    <strong>Still Standing</strong> is a single-file, scroll-based visual narrative built
+    to tell one person's life story — born and raised in Long Beach, CA — through twelve
+    chapters spanning approximately 25 years. It is not a website. It is not an app.
+    It is a self-contained document that opens in any modern web browser, requires no
+    internet connection, and can be downloaded and shared as a single file.
+  </p>
+  <div class="callout">
+    <p>
+      The goal was to match the weight and beauty of this story with visuals that feel
+      equally considered — dark, cinematic, honest — without diminishing what's real.
+    </p>
+  </div>
+  <p>
+    The file is fully portable. Anyone who receives <code>still_standing.html</code>
+    can double-click it to open it in their browser. No install required.
+    No internet required. It works on Mac, Windows, and Linux.
+  </p>
+
+  <!-- ══════════════════════════════
+       2. HOW TO OPEN
+       ══════════════════════════════ -->
+  <h2>2. How to Open the Visual</h2>
+  <ol>
+    <li>Locate the file <code>still_standing.html</code>.</li>
+    <li>Double-click it. Your default browser will open it automatically.</li>
+    <li>Scroll down through each chapter. Nav dots on the right side let you jump to any chapter instantly.</li>
+    <li>The progress bar at the very top shows how far through the story you are.</li>
+  </ol>
+  <p>
+    <strong>Recommended browsers:</strong> Google Chrome, Firefox, Safari, Microsoft Edge
+    (any version released after 2020). All rendering is handled natively — no plugins needed.
+  </p>
+
+  <!-- ══════════════════════════════
+       3. TOOLS &amp; TECHNOLOGIES
+       ══════════════════════════════ -->
+  <h2>3. Tools &amp; Technologies Used</h2>
+  <p>
+    Everything was built with open web standards — no external libraries,
+    no frameworks, no internet dependencies. The file is entirely self-contained.
+  </p>
+
+  <h3>Core Technologies</h3>
+  <div>
+    <span class="tech-tag">HTML5</span>
+    <span class="tech-tag">CSS3</span>
+    <span class="tech-tag">Vanilla JavaScript (ES6+)</span>
+    <span class="tech-tag">SVG</span>
+    <span class="tech-tag">Canvas API</span>
+    <span class="tech-tag">Intersection Observer API</span>
+  </div>
+
+  <h3>HTML5</h3>
+  <p>
+    Provides the structural backbone. Each life chapter is a <code>&lt;section&gt;</code>
+    element with a unique <code>id</code>, enabling scroll navigation.
+    Semantic markup is used throughout for accessibility and readability.
+  </p>
+
+  <h3>CSS3</h3>
+  <p>
+    All visual styling, layout, animation, and transitions are written in a single
+    <code>&lt;style&gt;</code> block. Key CSS features used:
+  </p>
+  <ul>
+    <li><strong>CSS Custom Properties</strong> — a centralized color system (<code>--gold</code>, <code>--teal</code>, etc.) so the palette stays consistent</li>
+    <li><strong>CSS Animations &amp; @keyframes</strong> — the floating skateboard, heartbeat pulse, scroll line fade, and hero text entrance all run on CSS keyframes</li>
+    <li><strong>CSS Transitions</strong> — scroll-reveal animations use <code>opacity</code> and <code>transform</code> transitions with staggered <code>transition-delay</code> values</li>
+    <li><strong>Flexbox &amp; CSS Grid</strong> — chapter layouts, stat cards, location pill maps</li>
+    <li><strong>Gradient backgrounds</strong> — each chapter section has a unique <code>linear-gradient</code> or <code>radial-gradient</code> background to create emotional tonal shifts</li>
+    <li><strong>Background-clip text</strong> — the hero title and closing "STILL" word use gradient text via <code>-webkit-background-clip: text</code></li>
+    <li><strong>clamp()</strong> — responsive font sizing that scales fluidly across screen sizes</li>
+  </ul>
+
+  <h3>SVG (Scalable Vector Graphics)</h3>
+  <p>
+    The skateboard illustration is drawn entirely in inline SVG — no image files needed.
+    It includes the deck body, wood grain lines, grip tape, deck art (a gold star), trucks,
+    axle bolts, and four wheels with hub detail. SVG scales perfectly at any screen size.
+  </p>
+
+  <h3>Canvas API</h3>
+  <p>
+    A full-screen <code>&lt;canvas&gt;</code> element sits fixed behind all content,
+    rendering a live particle field of 130 drifting stars. Each star has:
+  </p>
+  <ul>
+    <li>Random position, size, speed, opacity, and color (white, gold, or teal)</li>
+    <li>Upward drift with subtle horizontal drift</li>
+    <li>Automatic reset when it exits the top of the screen</li>
+    <li>60 fps animation via <code>requestAnimationFrame</code></li>
+  </ul>
+  <p>
+    The canvas resizes automatically with the window via a <code>resize</code> event listener.
+  </p>
+
+  <h3>Intersection Observer API</h3>
+  <p>
+    This browser-native API watches elements and fires a callback the moment they
+    scroll into the viewport. Three separate observers are used:
+  </p>
+  <ul>
+    <li><strong>Reveal observer</strong> — triggers the <code>.visible</code> class on every <code>.reveal</code> element, causing fade-in + upward slide transitions</li>
+    <li><strong>Money bar observer</strong> — triggers the animated width transition on the revenue/recognition bars in Chapter 10</li>
+    <li><strong>Nav dot observer</strong> — tracks which chapter is currently in view at ≥50% visibility and highlights the corresponding dot</li>
+  </ul>
+
+  <!-- ══════════════════════════════
+       4. DESIGN DECISIONS
+       ══════════════════════════════ -->
+  <h2>4. Design Philosophy &amp; Visual Decisions</h2>
+
+  <h3>Color Language</h3>
+  <p>
+    Each major emotion and theme in the story is mapped to a color:
+  </p>
+  <ul>
+    <li><strong style="color:#00b4d8;">Teal (#00b4d8)</strong> — Roots, the ocean, Long Beach, home, identity</li>
+    <li><strong style="color:#9b59b6;">Purple (#9b59b6)</strong> — The hard truths, complexity, the things no kid should carry</li>
+    <li><strong style="color:#27ae60;">Green (#27ae60)</strong> — Growth, transformation, the mother's change</li>
+    <li><strong style="color:#e74c3c;">Red (#e74c3c)</strong> — The system, CPS, injustice, what was taken</li>
+    <li><strong style="color:#f5a623;">Gold (#f5a623)</strong> — The mindset, the foundation, what endures, worth</li>
+    <li><strong style="color:#ff6b35;">Orange (#ff6b35)</strong> — Skateboarding, freedom, the quit, action</li>
+  </ul>
+
+  <h3>Dark Background &amp; Contrast</h3>
+  <p>
+    The dark palette (near-black backgrounds, white text) reflects the weight of the story
+    without feeling melodramatic. Each chapter's background gradient shifts slightly —
+    visually anchoring you in a new emotional space without a jarring cut.
+  </p>
+
+  <h3>Typography</h3>
+  <p>
+    Two system font stacks are used — Georgia for body and pull quotes (warmth, humanity),
+    and Helvetica Neue / Arial for labels, tags, and stats (clarity, structure).
+    System fonts mean the file works identically everywhere, with no web font loading.
+  </p>
+
+  <h3>Staggered Reveals</h3>
+  <p>
+    Elements within each chapter fade in with 150ms staggered delays (<code>.d1</code>
+    through <code>.d5</code>), so the heading arrives before the body text,
+    which arrives before the supporting elements. This mimics natural reading
+    rhythm and gives each chapter a sense of unfolding.
+  </p>
+
+  <h3>The Money Bar Visualization</h3>
+  <p>
+    Chapter 10 uses animated bar charts to visualize the disparity between
+    what was generated ($850,000, bar fills to 100%) and what was received
+    (zero promotions, bar barely moves at 2%). The juxtaposition is intentional
+    and lands harder than any paragraph could.
+  </p>
+
+  <!-- ══════════════════════════════
+       5. CHAPTER MAP
+       ══════════════════════════════ -->
+  <h2>5. Chapter Structure</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Chapter Title</th>
+        <th>Key Visual Element</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Hero</td><td>Still Standing</td><td>Gradient title, animated scroll line</td></tr>
+      <tr><td>01</td><td>Long Beach Raised</td><td>Teal accent, minimal text</td></tr>
+      <tr><td>02</td><td>What Your Brother Told You</td><td>Purple pull quote</td></tr>
+      <tr><td>03</td><td>She Saw You</td><td>Green stat cards — 3rd grade / 100%</td></tr>
+      <tr><td>04</td><td>The System Took You</td><td>Location pill map + 4-item timeline</td></tr>
+      <tr><td>05</td><td>Fifth Grade. Home.</td><td>Gold pull quote</td></tr>
+      <tr><td>06</td><td>The Gift</td><td>Floating animated SVG skateboard</td></tr>
+      <tr><td>07</td><td>Middle School &amp; The Weight</td><td>Muted pull quote</td></tr>
+      <tr><td>08</td><td>The Foundation</td><td>Large gold mindset text</td></tr>
+      <tr><td>09</td><td>Twenty Years of Love</td><td>3-stat row + animated heart</td></tr>
+      <tr><td>10</td><td>Three Years. $850,000. Invisible.</td><td>Animated revenue vs. recognition bars</td></tr>
+      <tr><td>11</td><td>The Day You Walked Out</td><td>Orange pull quote</td></tr>
+      <tr><td>12</td><td>Right Now. Today.</td><td>Full-gradient "STILL" closing, mindset echo</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ══════════════════════════════
+       6. FILE STRUCTURE
+       ══════════════════════════════ -->
+  <h2>6. File Structure</h2>
+  <p>
+    The entire project is two files:
+  </p>
+  <ul>
+    <li>
+      <code>still_standing.html</code> — the visual story itself.
+      All CSS, JavaScript, and SVG are embedded inline.
+      No external assets, no internet connection required.
+    </li>
+    <li>
+      <code>still_standing_docs.html</code> — this documentation file.
+      Also fully self-contained and printable as PDF.
+    </li>
+  </ul>
+  <p>
+    Both files can be shared via email, USB, cloud link, or message.
+    Anyone who receives them can open them with a double-click.
+  </p>
+
+  <!-- ══════════════════════════════
+       7. HOW TO SAVE AS PDF
+       ══════════════════════════════ -->
+  <h2>7. How to Save This Document as PDF</h2>
+  <ol>
+    <li>Open <code>still_standing_docs.html</code> in any browser.</li>
+    <li>Press <strong>Ctrl+P</strong> on Windows/Linux or <strong>Cmd+P</strong> on Mac.</li>
+    <li>In the print dialog, change the destination to <strong>"Save as PDF"</strong>.</li>
+    <li>Click <strong>Save</strong> and choose where to save the file.</li>
+  </ol>
+  <p>
+    Alternatively, click the <em>"Save as PDF"</em> button at the top of this page.
+    Print styles are included — the button bar disappears and the layout
+    is optimized for A4 paper with clean margins.
+  </p>
+
+  <div class="callout">
+    <p>
+      For best PDF results in Chrome: set paper size to A4, margins to Default,
+      and enable "Background graphics" if you want the colored callout boxes to appear.
+    </p>
+  </div>
+
+  <!-- ══════════════════════════════
+       FOOTER
+       ══════════════════════════════ -->
+  <div class="footer">
+    <span>Still Standing &mdash; Visual Life Story</span>
+    <span>Created May 2026 &nbsp;&bull;&nbsp; Long Beach, CA</span>
+  </div>
+
+</div>
+
+</body>
+</html>
